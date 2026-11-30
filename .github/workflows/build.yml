@@ -74,3 +74,8 @@
     path: '**/build/outputs/apk/debug/*.apk'
     if-no-files-found: error
     retention-days: 14
+
+- name: Set up Android SDK
+  uses: android-actions/setup-android@v4
+  with:
+    packages: 'platform-tools'
