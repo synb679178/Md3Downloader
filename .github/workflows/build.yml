@@ -105,4 +105,4 @@
 
     # 5. 安装你需要的 34 版本 SDK
     echo "Installing SDK packages..."
-    "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0" "platform-tools"
+    "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0" "platform-tools""
