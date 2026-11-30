@@ -13,6 +13,9 @@ jobs:
       - name: Unzip source.zip
         run: unzip -o source.zip
 
+      - name: List files debug
+        run: ls -la
+
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
@@ -40,4 +43,4 @@ jobs:
         with:
           name: md3-downloader-debug-apk
           path: app/build/outputs/apk/debug/*.apk
-          retention-days:14
+          retention-days: 14
