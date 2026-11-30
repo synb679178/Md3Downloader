@@ -76,6 +76,33 @@
     retention-days: 14
 
 - name: Set up Android SDK
-  uses: android-actions/setup-android@v4
-  with:
-    packages: 'platform-tools'
+  run: |
+    # 1. 设置 SDK 目录到当前用户目录（避免 /opt 权限问题）
+    export ANDROID_HOME="$HOME/android-sdk"
+    export ANDROID_SDK_ROOT="$ANDROID_HOME"
+    mkdir -p "$ANDROID_HOME/cmdline-tools"
+
+    # 2. 下载并解压命令行工具
+    if [ ! -x "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" ]; then
+      echo "Downloading Android commandline tools..."
+      wget -q https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -O /tmp/cmd.zip
+      rm -rf /tmp/cmdline-tools-unzip
+      mkdir -p /tmp/cmdline-tools-unzip
+      unzip -q /tmp/cmd.zip -d /tmp/cmdline-tools-unzip
+      rm -rf "$ANDROID_HOME/cmdline-tools/latest"
+      mv /tmp/cmdline-tools-unzip/cmdline-tools "$ANDROID_HOME/cmdline-tools/latest"
+    fi
+
+    # 3. 写入环境变量
+    echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
+    echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT" >> "$GITHUB_ENV"
+    echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+    echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+
+    # 4. 接受许可证（修复了 pipefail 导致的退出问题）
+    echo "Accepting licenses..."
+    (yes || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null
+
+    # 5. 安装你需要的 34 版本 SDK
+    echo "Installing SDK packages..."
+    "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0" "platform-tools"
